@@ -16,4 +16,4 @@ def save_products_to_json(products: List[Product]):
     filename = f"products_{timestamp}.json"
     filepath = os.path.join(DATA_DIR, filename)
     with open(filepath, "w") as f:
-        json.dump([product.dict() for product in products], f, indent=4)
+        json.dump([product.model_dump() for product in products], f, indent=4)
