@@ -9,7 +9,7 @@ The application is built with a modern, decoupled architecture, consisting of a 
 *   **Frontend**: A responsive React application built with Vite, styled with Tailwind CSS, and using Zustand for state management. It provides a three-panel layout for the chat interface, product results, and shopping cart.
 *   **Backend**: A robust Python backend built with FastAPI. It exposes a RESTful API for the frontend to consume.
 *   **AI/LLM**: The core of the backend is a series of LangGraph agents powered by Azure OpenAI. These agents are responsible for understanding user queries, searching the web, scraping product information, and ranking the results.
-*   **Web Scraping**: A hybrid web scraping module that uses both `requests` and Playwright to handle static and dynamic websites.
+*   **Web Scraping**: The web scraping module uses `crawl4ai` to handle both scraping and LLM-based data extraction.
 
 ## ASCII Architecture Diagram
 
@@ -36,16 +36,10 @@ The application is built with a modern, decoupled architecture, consisting of a 
 |                                            |                                                   |
 |  +-----------------------------------------v-------------------------------------------------+  |
 |  |                             LangGraph Chat Orchestrator                                   |  |
-|  |  +------------------+      +-----------------+      +----------------+      +------------+  |  |
-|  |  | QueryRewriter    +----->| WebSearch       +----->| WebScraper     +----->| Product    |  |  |
-|  |  | Agent (LLM)      |      | Agent           |      | Agent          |      | Extractor  |  |  |
-|  |  +------------------+      +-----------------+      +----------------+      +-----+------+  |  |
-|  |                                                                                   |         |  |
-|  |                                                                                   |         |  |
-|  |  +------------------+                                                              v         |  |
-|  |  | Ranking          |<------------------------------------------------------------+         |  |
-|  |  | Agent (LLM)      |                                                                        |  |
-|  |  +------------------+                                                                        |  |
+|  |  +------------------+      +-----------------+      +-----------------------+      +------------+  |  |
+|  |  | QueryRewriter    +----->| WebSearch       +----->| Scraper & Extractor   +----->| Ranking    |  |  |
+|  |  | Agent (LLM)      |      | Agent           |      | Agent (crawl4ai)      |      | Agent (LLM)|  |  |
+|  |  +------------------+      +-----------------+      +-----------------------+      +------------+  |  |
 |  +-------------------------------------------------------------------------------------------+  |
 |                                                                                                |
 +------------------------------------------------------------------------------------------------+
@@ -67,11 +61,10 @@ backend/
 │   ├── agents/
 │   │   ├── __init__.py
 │   │   ├── orchestrator.py
-│   │   ├── product_extractor.py
 │   │   ├── query_rewriter.py
 │   │   ├── ranking.py
-│   │   ├── web_search.py
-│   │   └── web_scraper.py
+│   │   ├── scraper.py
+│   │   └── web_search.py
 │   ├── core/
 │   │   ├── __init__.py
 │   │   ├── config.py
@@ -81,11 +74,7 @@ backend/
 │   │   └── schemas.py
 │   ├── services/
 │   │   ├── __init__.py
-│   │   ├── cart_manager.py
-│   │   └── product_extractor.py
-│   ├── utils/
-│   │   ├── __init__.py
-│   │   └── scraper.py
+│   │   └── file_storage.py
 │   ├── __init__.py
 │   └── main.py
 ├── tests/
@@ -148,9 +137,9 @@ frontend/
     pip install -r requirements.txt
     ```
 
-4.  **Install Playwright browsers:**
+4.  **Set up crawl4ai:**
     ```bash
-    playwright install
+    crawl4ai-setup
     ```
 
 5.  **Set up your environment variables:**
@@ -197,6 +186,7 @@ The backend requires the following environment variables to be set for the Azure
 *   `AZURE_OPENAI_API_KEY`: Your Azure OpenAI API key.
 *   `AZURE_OPENAI_ENDPOINT`: Your Azure OpenAI endpoint.
 *   `AZURE_OPENAI_DEPLOYMENT`: Your Azure OpenAI deployment name.
+*   `WEBSITES`: A comma-separated list of websites to scrape.
 
 You can set these variables in a `.env` file in the `backend` directory. An example file, `.env.example`, is provided for your convenience.
 
@@ -229,9 +219,8 @@ You can set this variable in a `.env` file in the `frontend` directory.
 1.  **User:** "I'm looking for a new laptop for programming."
 2.  **System (ChatOrchestrator):**
     *   **QueryRewriter:** "best laptop for programming"
-    *   **WebSearch:** Searches the web for "best laptop for programming" and returns a list of URLs.
-    *   **WebScraper:** Scrapes the content of each URL.
-    *   **ProductExtractor:** Extracts product information (title, price, image, etc.) from the scraped HTML.
+    *   **WebSearch:** Returns a list of URLs from the `WEBSITES` environment variable.
+    *   **Scraper & Extractor:** Scrapes the content of each URL and extracts product information (title, price, image, etc.) using `crawl4ai`.
     *   **RankingAgent:** Ranks the extracted products based on the original query.
 3.  **System (API Response):** Returns a list of ranked products to the frontend.
 4.  **Frontend:**
