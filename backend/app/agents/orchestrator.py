@@ -7,6 +7,7 @@ from app.agents.web_scraper import scrape_page
 from app.agents.product_extractor import extract_product
 from app.agents.ranking import rank_products
 from app.models.schemas import Product
+from app.services.file_storage import save_products_to_json
 
 
 class GraphState(TypedDict):
@@ -43,6 +44,7 @@ async def extract(state: GraphState):
 
 async def rank(state: GraphState):
     ranked_products = await rank_products(state["original_query"], state["products"])
+    save_products_to_json(ranked_products)
     return {"ranked_products": ranked_products}
 
 

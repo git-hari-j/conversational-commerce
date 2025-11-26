@@ -208,6 +208,22 @@ The frontend requires the following environment variable to be set:
 
 You can set this variable in a `.env` file in the `frontend` directory.
 
+## API Endpoints
+
+### Chat
+
+*   **POST** `/api/chat`
+
+    This endpoint is the main entry point for the conversational shopping assistant. It takes a user's query as input and returns a list of ranked products.
+
+    **Example Request:**
+
+    ```bash
+    curl -X POST "http://localhost:8000/api/chat" \
+         -H "Content-Type: application/json" \
+         -d '{"query": "I am looking for a new laptop for programming"}'
+    ```
+
 ## Example Conversation Flow
 
 1.  **User:** "I'm looking for a new laptop for programming."
