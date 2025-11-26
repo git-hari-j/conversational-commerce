@@ -9,11 +9,19 @@ function App() {
   const { selectedProduct } = useStore();
 
   return (
-    <PanelLayout
-      left={<ChatWindow />}
-      middle={<ProductGrid />}
-      right={selectedProduct ? <CartPanel /> : null}
-    />
+    <>
+      <header className="app-header bg-gray-800 text-white p-4 flex justify-between items-center">
+          <div className="app-logo text-xl font-bold">Conversational Web Shopper</div>
+      </header>
+
+      <div className="app-container">
+        <PanelLayout
+          left={<ChatWindow />}
+          middle={<ProductGrid />}
+          right={selectedProduct ? <CartPanel /> : null}
+        />
+      </div>
+    </>
   );
 }
 

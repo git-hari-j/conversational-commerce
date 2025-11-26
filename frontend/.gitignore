@@ -117,3 +117,4 @@ deno.lock
 # Vite build output
 dist
 /.vite
+*.log

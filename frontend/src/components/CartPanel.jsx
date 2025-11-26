@@ -3,7 +3,7 @@ import useStore from '../store/useStore';
 import { addToCart as addToCartAPI } from '../services/api';
 
 const CartPanel = () => {
-  const { selectedProduct, cartItems, addToCart } = useStore();
+  const { selectedProduct, cartItems, addToCart, setSelectedProduct } = useStore();
 
   const handleAddToCart = async () => {
     if (selectedProduct) {
@@ -18,12 +18,18 @@ const CartPanel = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4">
+      <button
+        onClick={() => setSelectedProduct(null)}
+        className="mb-4 text-blue-500 hover:underline"
+      >
+        &larr; Back to search results
+      </button>
+
       {selectedProduct && (
         <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-4">Selected Product</h2>
+          <h2 className="text-2xl font-bold mb-4">{selectedProduct.title}</h2>
           <img src={selectedProduct.image} alt={selectedProduct.title} className="w-full h-64 object-cover mb-4 rounded-md" />
-          <h3 className="text-xl font-bold">{selectedProduct.title}</h3>
-          <p className="text-gray-700">{selectedProduct.price}</p>
+          <p className="text-gray-700 text-2xl font-bold mb-4">{selectedProduct.price}</p>
           <button
             onClick={handleAddToCart}
             className="w-full mt-4 p-2 bg-green-500 text-white rounded hover:bg-green-600"

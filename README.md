@@ -117,7 +117,6 @@ frontend/
 │   │   └── api.js
 │   ├── store/
 │   │   └── useStore.js
-│   ├── App.css
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
@@ -149,11 +148,16 @@ frontend/
     pip install -r requirements.txt
     ```
 
-4.  **Set up your environment variables:**
+4.  **Install Playwright browsers:**
+    ```bash
+    playwright install
+    ```
+
+5.  **Set up your environment variables:**
     *   Copy the `.env.example` file to a new file named `.env`.
     *   Fill in your Azure OpenAI credentials in the `.env` file.
 
-5.  **Run the FastAPI server:**
+6.  **Run the FastAPI server:**
     ```bash
     uvicorn app.main:app --reload
     ```
@@ -171,13 +175,22 @@ frontend/
     npm install
     ```
 
-3.  **Run the development server:**
+3.  **Set up your environment variables:**
+    *   Create a `.env` file in the `frontend` directory.
+    *   Add the following line to the `.env` file:
+        ```
+        VITE_API_BASE_URL=http://localhost:8000/api
+        ```
+
+4.  **Run the development server:**
     ```bash
     npm run dev
     ```
     The frontend will be running at `http://localhost:5173`.
 
 ## Environment Variables
+
+### Backend
 
 The backend requires the following environment variables to be set for the Azure OpenAI integration:
 
@@ -186,6 +199,14 @@ The backend requires the following environment variables to be set for the Azure
 *   `AZURE_OPENAI_DEPLOYMENT`: Your Azure OpenAI deployment name.
 
 You can set these variables in a `.env` file in the `backend` directory. An example file, `.env.example`, is provided for your convenience.
+
+### Frontend
+
+The frontend requires the following environment variable to be set:
+
+*   `VITE_API_BASE_URL`: The base URL for the backend API.
+
+You can set this variable in a `.env` file in the `frontend` directory.
 
 ## Example Conversation Flow
 
