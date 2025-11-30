@@ -1,21 +1,11 @@
-from app.utils.scraper import fetch_with_playwright, parse_html
+from app.core.config import settings
 from typing import List
 
 async def search_web(query: str) -> List[str]:
     """
-    Performs a web search for the given query and returns a list of URLs.
-    Uses DuckDuckGo as the search engine.
+    Returns a list of URLs to be scraped, based on the WEBSITES environment variable.
     """
-    search_url = f"https://duckduckgo.com/html/?q={query}"
-
-    html = await fetch_with_playwright(search_url)
-    if not html:
-        return []
-
-    tree = parse_html(html)
-
-    links = tree.css("a.result__a")
-
-    urls = [link.attributes.get('href') for link in links if link.attributes.get('href')]
-
-    return urls[:10]  # Return the top 10 results
+    # The query is ignored for now, as we are only scraping the websites
+    # specified in the .env file.
+    websites = [site.strip() for site in settings.WEBSITES.split(',') if site.strip()]
+    return websites

@@ -3,11 +3,10 @@ uvicorn
 python-dotenv
 openai
 beautifulsoup4
-playwright
-selectolax
 newspaper3k
 langgraph
 langchain
 langchain_openai
 pytest
 httpx
+crawl4ai
